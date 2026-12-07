@@ -12,15 +12,19 @@ export function deepseekProjectScope(cwd) {
     const normalized = normalizeObservedCwd(cwd) ?? (typeof cwd === 'string' ? cwd : '');
     return createHash('sha256').update('deepseek-cwd-v1\0').update(normalized).digest('hex');
 }
-/** Return the canonical Obelisk session/member id inside one DeepSeek project scope. */
-export function canonicalDeepseekTreeSessionId(nativeSessionId, scope) {
-    return `deepseek:${encodeURIComponent(nativeSessionId)}:${scope}`;
+/**
+ * Return the canonical Obelisk session/member id inside one DeepSeek-family
+ * project scope. `source` names a sibling provider in the same DSH format
+ * family (DS Bot passes `dsbot`); the default keeps DSH plugin ids unchanged.
+ */
+export function canonicalDeepseekTreeSessionId(nativeSessionId, scope, source = 'deepseek') {
+    return `${source}:${encodeURIComponent(nativeSessionId)}:${scope}`;
 }
 /** Return one assistant uuid from an already-canonical DeepSeek member id. */
 export function canonicalDeepseekAssistantMessageUuid(memberId, turn, step, kind) {
     return `${memberId}:t${turn}:s${step}:${kind}`;
 }
-/** Return the canonical Obelisk assistant uuid for one DeepSeek tree member. */
-export function canonicalDeepseekMemberAssistantMessageUuid(memberNativeSessionId, scope, turn, step, kind) {
-    return canonicalDeepseekAssistantMessageUuid(canonicalDeepseekTreeSessionId(memberNativeSessionId, scope), turn, step, kind);
+/** Return the canonical Obelisk assistant uuid for one DeepSeek-family tree member. */
+export function canonicalDeepseekMemberAssistantMessageUuid(memberNativeSessionId, scope, turn, step, kind, source = 'deepseek') {
+    return canonicalDeepseekAssistantMessageUuid(canonicalDeepseekTreeSessionId(memberNativeSessionId, scope, source), turn, step, kind);
 }
